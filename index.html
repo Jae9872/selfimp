@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life OS — Execute</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0a;
+    --bg2: #111111;
+    --bg3: #1a1a1a;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0f0f0;
+    --text2: #888;
+    --text3: #555;
+    --accent: #f0f0f0;
+    --accent-bg: #f0f0f0;
+    --accent-text: #0a0a0a;
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 1.5rem 1rem 4rem;
+  }
+
+  .app { width: 100%; max-width: 480px; }
+
+  /* NAV */
+  .nav {
+    display: flex;
+    gap: 0;
+    margin-bottom: 1.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    width: fit-content;
+  }
+  .nav button {
+    padding: 6px 16px;
+    font-size: 12px;
+    background: transparent;
+    border: none;
+    border-right: 1px solid var(--border);
+    cursor: pointer;
+    color: var(--text2);
+    transition: background 0.15s, color 0.15s;
+    font-family: inherit;
+  }
+  .nav button:last-child { border-right: none; }
+  .nav button.active { background: var(--accent-bg); color: var(--accent-text); }
+
+  /* SCREENS */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* TOP BAR */
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.25rem;
+  }
+  .date-line { font-size: 11px; letter-spacing: 0.07em; color: var(--text3); text-transform: uppercase; margin-bottom: 2px; }
+  .time-line { font-size: 2rem; font-weight: 500; font-family: 'SF Mono', 'Fira Mono', monospace; line-height: 1; }
+
+  .countdown-block { text-align: right; }
+  .cd-number { font-size: 2rem; font-weight: 500; line-height: 1; }
+  .cd-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.07em; }
+
+  /* GOALS */
+  .goals-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.25rem; }
+  .goal-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.75rem 1rem; }
+  .goal-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 3px; }
+  .goal-val { font-size: 1rem; font-weight: 500; }
+
+  /* PHASE BAR */
+  .phase-bar { margin-bottom: 1.5rem; }
+  .phase-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--text3); margin-bottom: 6px; }
+  .phase-track { height: 3px; background: var(--bg3); border-radius: 2px; overflow: hidden; }
+  .phase-fill { height: 100%; background: var(--accent-bg); border-radius: 2px; transition: width 0.4s; }
+  .phase-markers { display: flex; justify-content: space-between; margin-top: 5px; }
+  .phase-marker { font-size: 10px; color: var(--text3); }
+
+  .divider { height: 1px; background: var(--border); margin: 1.25rem 0; }
+
+  /* TASK STATUS BANNER */
+  .status-banner {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.85rem 1rem;
+    margin-bottom: 1.25rem;
+    font-size: 13px;
+    color: var(--text2);
+    display: none;
+    align-items: center;
+    gap: 8px;
+  }
+  .status-banner.show { display: flex; }
+  .status-banner i { font-size: 16px; color: var(--text3); }
+
+  /* TASK HEADER */
+  .task-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; }
+  .step-tag { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.07em; }
+  .live-timer {
+    font-size: 12px;
+    font-family: 'SF Mono', 'Fira Mono', monospace;
+    color: var(--text2);
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  /* TASK NAME */
+  .task-time-badge { font-size: 11px; color: var(--text3); font-family: monospace; margin-bottom: 0.3rem; }
+  .task-big { font-size: clamp(1.8rem, 6vw, 2.8rem); font-weight: 600; line-height: 1.1; margin-bottom: 0.4rem; letter-spacing: -0.02em; }
+
+  /* WAITING STATE */
+  .waiting-state {
+    padding: 1.5rem 0;
+    text-align: center;
+    display: none;
+  }
+  .waiting-state.show { display: block; }
+  .wait-time { font-size: 3rem; font-weight: 500; font-family: monospace; color: var(--text); margin-bottom: 4px; }
+  .wait-label { font-size: 13px; color: var(--text2); }
+
+  /* COUNTER */
+  .counter-zone { margin: 1rem 0; }
+  .counter-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .cnt-label { font-size: 13px; color: var(--text2); flex: 1; }
+  .cnt-btn {
+    width: 38px; height: 38px; border-radius: 50%;
+    border: 1px solid var(--border2);
+    background: var(--bg2);
+    font-size: 20px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text);
+    transition: background 0.12s, transform 0.1s;
+  }
+  .cnt-btn:active { transform: scale(0.91); background: var(--bg3); }
+  .cnt-val { font-size: 20px; font-weight: 500; min-width: 56px; text-align: center; font-family: monospace; }
+  .cnt-track { height: 3px; background: var(--bg3); border-radius: 2px; overflow: hidden; }
+  .cnt-fill { height: 100%; background: var(--accent-bg); border-radius: 2px; transition: width 0.25s; }
+
+  /* BUTTONS */
+  .done-btn {
+    width: 100%; padding: 1rem;
+    font-size: 0.95rem; font-weight: 600;
+    background: var(--accent-bg); color: var(--accent-text);
+    border: none; border-radius: var(--radius-lg);
+    cursor: pointer; transition: opacity 0.15s, transform 0.1s;
+    margin-top: 1rem; font-family: inherit; letter-spacing: 0.02em;
+  }
+  .done-btn:active { opacity: 0.8; transform: scale(0.98); }
+  .done-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .skip-btn {
+    width: 100%; padding: 0.55rem; font-size: 0.8rem;
+    color: var(--text3); background: transparent; border: none;
+    cursor: pointer; margin-top: 0.3rem; transition: color 0.12s; font-family: inherit;
+  }
+  .skip-btn:hover { color: var(--text2); }
+
+  /* UP NEXT */
+  .up-next { margin-top: 1.5rem; }
+  .up-next-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 8px; }
+  .next-tasks { display: flex; flex-direction: column; gap: 6px; }
+  .next-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px;
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .next-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text3); flex-shrink: 0; }
+  .next-name { font-size: 13px; flex: 1; color: var(--text2); }
+  .next-time { font-size: 11px; color: var(--text3); font-family: monospace; }
+
+  /* QUICK ADD */
+  .quick-add-row {
+    display: flex; gap: 8px; margin-top: 1.5rem;
+    padding-top: 1.25rem; border-top: 1px solid var(--border);
+  }
+  .quick-add-row input {
+    flex: 1; font-size: 13px;
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 8px 12px; color: var(--text);
+    font-family: inherit; outline: none; transition: border-color 0.15s;
+  }
+  .quick-add-row input:focus { border-color: var(--border2); }
+  .quick-add-row input::placeholder { color: var(--text3); }
+  .quick-add-row button {
+    font-size: 12px; padding: 0 1rem; white-space: nowrap;
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); color: var(--text2); cursor: pointer;
+    font-family: inherit; transition: background 0.15s, color 0.15s;
+  }
+  .quick-add-row button:hover { background: var(--bg3); color: var(--text); }
+
+  /* TIMELINE */
+  .tl-row { display: flex; gap: 12px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .tl-row:last-child { border-bottom: none; }
+  .tl-time { font-size: 11px; font-family: monospace; color: var(--text3); min-width: 44px; padding-top: 2px; }
+  .tl-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text); margin-top: 4px; flex-shrink: 0; }
+  .tl-dot.pending { background: var(--text3); }
+  .tl-name { font-size: 13px; font-weight: 500; flex: 1; }
+  .tl-meta { font-size: 11px; color: var(--text3); font-family: monospace; }
+  .tl-skip { text-decoration: line-through; color: var(--text3); }
+
+  /* DONE SCREEN */
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 1.25rem 0; }
+  .stat-c { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.75rem; }
+  .stat-l { font-size: 11px; color: var(--text3); margin-bottom: 3px; }
+  .stat-v { font-size: 1.3rem; font-weight: 500; }
+  .done-head { font-size: 1.8rem; font-weight: 600; margin-bottom: 0.3rem; letter-spacing: -0.02em; }
+
+  .restart-btn {
+    width: 100%; padding: 0.8rem; font-size: 0.85rem; font-weight: 500;
+    background: transparent; border: 1px solid var(--border2);
+    border-radius: var(--radius-lg); cursor: pointer;
+    color: var(--text); transition: background 0.15s; font-family: inherit; margin-top: 1.5rem;
+  }
+  .restart-btn:hover { background: var(--bg2); }
+
+  /* FLASH */
+  .flash {
+    position: fixed; inset: 0; background: var(--accent-bg);
+    opacity: 0; pointer-events: none; z-index: 100;
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity 0.12s;
+  }
+  .flash.show { opacity: 1; }
+  .flash i { color: var(--accent-text); font-size: 3.5rem; }
+
+  /* EMPTY */
+  .empty-state { padding: 2rem 0; text-align: center; color: var(--text3); font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div class="flash" id="flash" aria-hidden="true"><i class="ti ti-check"></i></div>
+
+<div class="app">
+
+  <div class="nav">
+    <button class="active" onclick="go('main')">Now</button>
+    <button onclick="go('timeline')">Log</button>
+  </div>
+
+  <!-- MAIN SCREEN -->
+  <div id="screen-main" class="screen active">
+
+    <div class="top-bar">
+      <div>
+        <div class="date-line" id="date-line">Thu, 7 May 2026</div>
+        <div class="time-line" id="clock">--:--</div>
+      </div>
+      <div class="countdown-block">
+        <div class="cd-number" id="cd-num">146</div>
+        <div class="cd-label">days left</div>
+      </div>
+    </div>
+
+    <div class="goals-row">
+      <div class="goal-card">
+        <div class="goal-label">Goal 1</div>
+        <div class="goal-val">Land a job</div>
+      </div>
+      <div class="goal-card">
+        <div class="goal-label">Goal 2</div>
+        <div class="goal-val">£4K MRR</div>
+      </div>
+    </div>
+
+    <div class="phase-bar">
+      <div class="phase-meta">
+        <span id="phase-name">Phase 1 — first income</span>
+        <span id="phase-day">day 1 of 30</span>
+      </div>
+      <div class="phase-track"><div class="phase-fill" id="phase-fill" style="width:0%"></div></div>
+      <div class="phase-markers">
+        <span class="phase-marker">Day 1</span>
+        <span class="phase-marker">Day 30</span>
+        <span class="phase-marker">Day 90</span>
+        <span class="phase-marker">Day 146</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- not-yet banner -->
+    <div class="status-banner" id="status-banner">
+      <i class="ti ti-clock" aria-hidden="true"></i>
+      <span id="status-text">Next task starts at 8:00 am</span>
+    </div>
+
+    <div class="task-header-row">
+      <span class="step-tag" id="step-label">step 1 of 9</span>
+      <span class="live-timer" id="live-timer">0:00</span>
+    </div>
+
+    <div class="task-time-badge" id="task-time-badge">7:30 am</div>
+    <div class="task-big" id="task-name">Wake up</div>
+
+    <div class="counter-zone" id="counter-zone" style="display:none;">
+      <div class="counter-row">
+        <span class="cnt-label" id="cnt-label">Applications sent</span>
+        <button class="cnt-btn" onclick="dec()" aria-label="Decrease">−</button>
+        <span class="cnt-val" id="cnt-val">0 / 10</span>
+        <button class="cnt-btn" onclick="inc()" aria-label="Increase">+</button>
+      </div>
+      <div class="cnt-track"><div class="cnt-fill" id="cnt-fill" style="width:0%"></div></div>
+    </div>
+
+    <button class="done-btn" id="done-btn" onclick="completeTask()">Done</button>
+    <button class="skip-btn" onclick="skipTask()">skip</button>
+
+    <div class="up-next">
+      <div class="up-next-label">up next</div>
+      <div class="next-tasks" id="next-tasks"></div>
+    </div>
+
+    <div class="quick-add-row">
+      <input type="text" id="qi" placeholder="Add quick task…" onkeydown="if(event.key==='Enter')addQ()">
+      <button onclick="addQ()">+ Add</button>
+    </div>
+
+  </div>
+
+  <!-- TIMELINE SCREEN -->
+  <div id="screen-timeline" class="screen">
+    <div id="tl-container"></div>
+  </div>
+
+  <!-- DONE SCREEN -->
+  <div id="screen-done" class="screen">
+    <div class="done-head">Day complete.</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:1rem;">146 days left. Keep executing.</div>
+    <div class="stat-grid">
+      <div class="stat-c"><div class="stat-l">Done</div><div class="stat-v" id="s-done">0</div></div>
+      <div class="stat-c"><div class="stat-l">Skipped</div><div class="stat-v" id="s-skip">0</div></div>
+      <div class="stat-c"><div class="stat-l">Total time</div><div class="stat-v" id="s-time">0m</div></div>
+    </div>
+    <div id="done-tl"></div>
+    <button class="restart-btn" onclick="restart()">↺ Start fresh</button>
+  </div>
+
+</div>
+
+<script>
+const TASKS = [
+  { name:"Wake up",           time:"07:30", label:"7:30 am",  desc:null,                             counter:null },
+  { name:"Morning cardio",    time:"08:00", label:"8:00 am",  desc:"Cycling — 30 min",               counter:null },
+  { name:"Shower & breakfast",time:"08:30", label:"8:30 am",  desc:"Fuel up right",                  counter:null },
+  { name:"Job applications",  time:"09:30", label:"9:30 am",  desc:"4 hours — focus only",           counter:{label:"Applications sent", target:10} },
+  { name:"Lunch break",       time:"13:30", label:"1:30 pm",  desc:"Rest. Eat. Reset.",              counter:null },
+  { name:"Business focus",    time:"14:30", label:"2:30 pm",  desc:"Startup / freelance — 4 hrs",   counter:{label:"Tasks shipped", target:3} },
+  { name:"Dinner break",      time:"18:30", label:"6:30 pm",  desc:"Eat and decompress",             counter:null },
+  { name:"Strength training", time:"19:30", label:"7:30 pm",  desc:"Gym — show up",                 counter:null },
+  { name:"Wind down",         time:"21:00", label:"9:00 pm",  desc:"Call, reflect, sleep by 10:30", counter:null },
+];
+
+const START_DATE = new Date(2026, 4, 7); // May 7 2026
+const TOTAL_DAYS = 146;
+const STORAGE_KEY = 'lifeos_state';
+
+let tasks = JSON.parse(JSON.stringify(TASKS));
+let log = [];
+let cur = 0;
+let taskStart = null;
+let elapsed = 0;
+let timerRef = null;
+let cntVal = 0;
+let taskUnlocked = false;
+
+function pad(n){ return String(n).padStart(2,'0'); }
+
+function saveState(){
+  const state = {
+    date: new Date().toDateString(),
+    cur, log, cntVal, elapsed,
+    tasks: tasks.map(t => ({ name:t.name, time:t.time, label:t.label, desc:t.desc, counter:t.counter, _custom:t._custom||false }))
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function loadState(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return false;
+    const s = JSON.parse(raw);
+    if(s.date !== new Date().toDateString()) return false; // new day = fresh start
+    tasks = s.tasks;
+    log = s.log || [];
+    cur = s.cur || 0;
+    cntVal = s.cntVal || 0;
+    elapsed = s.elapsed || 0;
+    return true;
+  } catch(e){ return false; }
+}
+
+function taskScheduledTime(t){
+  const [h,m] = t.time.split(':').map(Number);
+  const d = new Date();
+  d.setHours(h, m, 0, 0);
+  return d;
+}
+
+function isUnlocked(t){
+  return new Date() >= taskScheduledTime(t);
+}
+
+function tick(){
+  const now = new Date();
+  const h = now.getHours(), m = now.getMinutes();
+  const ampm = h >= 12 ? 'pm' : 'am';
+  const hh = h % 12 || 12;
+  document.getElementById('clock').textContent = hh + ':' + pad(m) + ' ' + ampm;
+
+  const dateOpts = { weekday:'short', day:'numeric', month:'short', year:'numeric' };
+  document.getElementById('date-line').textContent = now.toLocaleDateString('en-GB', dateOpts);
+
+  const days = Math.max(0, TOTAL_DAYS - Math.floor((now - START_DATE) / (1000*60*60*24)));
+  document.getElementById('cd-num').textContent = days;
+
+  const dayNum = Math.min(TOTAL_DAYS, Math.floor((now - START_DATE) / (1000*60*60*24)) + 1);
+  let phaseName, phaseDay, phasePct;
+  if(dayNum <= 30){ phaseName='Phase 1 — first income'; phaseDay='day '+dayNum+' of 30'; phasePct=Math.round(dayNum/30*100); }
+  else if(dayNum <= 90){ phaseName='Phase 2 — stabilize'; phaseDay='day '+dayNum+' of 90'; phasePct=Math.round((dayNum-30)/60*100); }
+  else { phaseName='Phase 3 — scale'; phaseDay='day '+dayNum+' of 146'; phasePct=Math.round((dayNum-90)/56*100); }
+  document.getElementById('phase-name').textContent = phaseName;
+  document.getElementById('phase-day').textContent = phaseDay;
+  document.getElementById('phase-fill').style.width = Math.min(100, phasePct) + '%';
+
+  // Check if current task is now unlocked
+  if(cur < tasks.length && !taskUnlocked && isUnlocked(tasks[cur])){
+    taskUnlocked = true;
+    startTimer();
+    document.getElementById('status-banner').classList.remove('show');
+    document.getElementById('done-btn').disabled = false;
+    document.getElementById('skip-btn').style.display = '';
+  }
+
+  // Update waiting countdown
+  if(cur < tasks.length && !taskUnlocked){
+    const sched = taskScheduledTime(tasks[cur]);
+    const diff = Math.max(0, Math.floor((sched - now) / 1000));
+    const wh = Math.floor(diff / 3600);
+    const wm = Math.floor((diff % 3600) / 60);
+    const ws = diff % 60;
+    let waitStr = '';
+    if(wh > 0) waitStr = wh+'h '+pad(wm)+'m';
+    else waitStr = pad(wm)+':'+pad(ws);
+    document.getElementById('status-text').textContent = 'Unlocks at ' + tasks[cur].label + ' — ' + waitStr;
+  }
+
+  // Update live timer
+  if(taskUnlocked && timerRef){
+    const e = Math.floor((Date.now() - taskStart) / 1000);
+    const em = Math.floor(e/60), es = e%60;
+    document.getElementById('live-timer').textContent = em+':'+pad(es);
+  }
+}
+
+function startTimer(){
+  if(timerRef) clearInterval(timerRef);
+  taskStart = Date.now();
+  elapsed = 0;
+  timerRef = setInterval(()=>{
+    elapsed = Math.floor((Date.now() - taskStart) / 1000);
+  }, 1000);
+}
+
+function renderNext(){
+  const box = document.getElementById('next-tasks');
+  box.innerHTML = '';
+  for(let i = 1; i <= 2; i++){
+    const idx = cur + i;
+    if(idx >= tasks.length) break;
+    const t = tasks[idx];
+    const el = document.createElement('div');
+    el.className = 'next-item';
+    el.innerHTML = '<div class="next-dot"></div><span class="next-name">'+t.name+'</span><span class="next-time">'+t.label+'</span>';
+    box.appendChild(el);
+  }
+  if(cur + 1 >= tasks.length){
+    box.innerHTML = '<div class="empty-state">That\'s the last task.</div>';
+  }
+}
+
+function loadTask(){
+  if(cur >= tasks.length){ showDone(); return; }
+  const t = tasks[cur];
+  document.getElementById('step-label').textContent = 'step '+(cur+1)+' of '+tasks.length;
+  document.getElementById('task-name').textContent = t.name;
+  document.getElementById('task-time-badge').textContent = t.label + (t.desc ? ' · ' + t.desc : '');
+  document.getElementById('live-timer').textContent = '0:00';
+
+  cntVal = 0;
+  const cz = document.getElementById('counter-zone');
+  if(t.counter){
+    cz.style.display = '';
+    document.getElementById('cnt-label').textContent = t.counter.label;
+    updateCnt(t.counter.target);
+  } else {
+    cz.style.display = 'none';
+    document.getElementById('done-btn').textContent = 'Done';
+  }
+
+  taskUnlocked = isUnlocked(t);
+  const banner = document.getElementById('status-banner');
+  const btn = document.getElementById('done-btn');
+  const skipBtn = document.getElementById('skip-btn');
+
+  if(taskUnlocked){
+    banner.classList.remove('show');
+    btn.disabled = false;
+    skipBtn.style.display = '';
+    startTimer();
+  } else {
+    banner.classList.add('show');
+    btn.disabled = true;
+    skipBtn.style.display = 'none';
+    document.getElementById('status-text').textContent = 'Unlocks at ' + t.label;
+    if(timerRef){ clearInterval(timerRef); timerRef = null; }
+  }
+
+  renderNext();
+  saveState();
+}
+
+function updateCnt(target){
+  document.getElementById('cnt-val').textContent = cntVal+' / '+target;
+  const pct = Math.min(100, Math.round(cntVal / target * 100));
+  document.getElementById('cnt-fill').style.width = pct+'%';
+  const isComplete = cntVal >= target;
+  document.getElementById('done-btn').textContent = isComplete ? 'Done ✓' : 'Done ('+cntVal+'/'+target+')';
+  saveState();
+}
+
+function inc(){
+  const t = tasks[cur];
+  if(!t.counter) return;
+  cntVal = Math.min(t.counter.target, cntVal + 1);
+  updateCnt(t.counter.target);
+  if(cntVal >= t.counter.target) doFlash();
+}
+
+function dec(){
+  const t = tasks[cur];
+  if(!t.counter) return;
+  cntVal = Math.max(0, cntVal - 1);
+  updateCnt(t.counter.target);
+}
+
+function doFlash(){
+  const f = document.getElementById('flash');
+  f.classList.add('show');
+  setTimeout(()=> f.classList.remove('show'), 180);
+}
+
+function completeTask(){
+  if(!taskUnlocked) return;
+  if(timerRef) clearInterval(timerRef);
+  const t = tasks[cur];
+  log.push({
+    name: t.name,
+    time: new Date(taskStart),
+    duration: elapsed,
+    status: 'done',
+    count: t.counter ? cntVal+'/'+t.counter.target : null
+  });
+  doFlash();
+  saveState();
+  setTimeout(()=>{ cur++; loadTask(); }, 200);
+}
+
+function skipTask(){
+  if(!taskUnlocked) return;
+  if(timerRef) clearInterval(timerRef);
+  log.push({ name:tasks[cur].name, time:new Date(), duration:0, status:'skipped', count:null });
+  cur++;
+  loadTask();
+}
+
+function addQ(){
+  const inp = document.getElementById('qi');
+  const v = inp.value.trim();
+  if(!v) return;
+  const now = new Date();
+  const hh = pad(now.getHours()), mm = pad(now.getMinutes());
+  tasks.splice(cur+1, 0, { name:v, time:hh+':'+mm, label:hh+':'+mm, desc:'Quick task', counter:null, _custom:true });
+  inp.value = '';
+  document.getElementById('step-label').textContent = 'step '+(cur+1)+' of '+tasks.length;
+  renderNext();
+  saveState();
+}
+
+function renderTL(container, entries){
+  container.innerHTML = '';
+  if(!entries.length){
+    container.innerHTML = '<div class="empty-state">Nothing logged yet.</div>';
+    return;
+  }
+  entries.forEach(e => {
+    const row = document.createElement('div');
+    row.className = 'tl-row';
+    const d = new Date(e.time);
+    const ts = pad(d.getHours())+':'+pad(d.getMinutes());
+    const dur = e.duration >= 60
+      ? Math.floor(e.duration/60)+'m '+Math.round(e.duration%60)+'s'
+      : e.duration+'s';
+    row.innerHTML =
+      '<span class="tl-time">'+(e.status==='skipped'?'—':ts)+'</span>'+
+      '<div class="tl-dot'+(e.status==='skipped'?' pending':'')+'"></div>'+
+      '<span class="tl-name'+(e.status==='skipped'?' tl-skip':'')+'">'+e.name+
+        (e.count ? '<span style="font-size:11px;color:var(--text3);font-weight:400;"> ('+e.count+')</span>' : '')+
+      '</span>'+
+      '<span class="tl-meta">'+(e.status==='skipped'?'skipped':dur)+'</span>';
+    container.appendChild(row);
+  });
+}
+
+function showDone(){
+  if(timerRef) clearInterval(timerRef);
+  const done = log.filter(x => x.status==='done');
+  const skip = log.filter(x => x.status==='skipped');
+  const total = Math.round(done.reduce((a,b)=>a+b.duration,0)/60);
+  document.getElementById('s-done').textContent = done.length;
+  document.getElementById('s-skip').textContent = skip.length;
+  document.getElementById('s-time').textContent = total+'m';
+  renderTL(document.getElementById('done-tl'), log);
+  go('done');
+}
+
+function go(name){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach((b,i) => b.classList.toggle('active', ['main','timeline'][i]===name));
+  if(name==='timeline') renderTL(document.getElementById('tl-container'), log);
+  const el = document.getElementById('screen-'+name);
+  if(el) el.classList.add('active');
+}
+
+function restart(){
+  localStorage.removeItem(STORAGE_KEY);
+  tasks = JSON.parse(JSON.stringify(TASKS));
+  log = []; cur = 0; cntVal = 0; elapsed = 0; taskUnlocked = false;
+  if(timerRef){ clearInterval(timerRef); timerRef = null; }
+  go('main');
+  loadTask();
+}
+
+// Boot
+const restored = loadState();
+setInterval(tick, 1000);
+tick();
+loadTask();
+if(restored && cur >= tasks.length) showDone();
+</script>
+</body>
+</html>
