@@ -5,12 +5,49 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Life OS</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-:root{--bg:#0c0c0c;--bg2:#161616;--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);--text:#efefef;--text2:#888;--text3:#444;--radius:10px;--radius-lg:14px;}
+:root{--bg:#0c0c0c;--bg2:#161616;--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);--text:#efefef;--text2:#888;--text3:#444;--radius:10px;--radius-lg:14px;--tv-bg:#0b0f14;--tv-bg2:#0f1620;--tv-accent:#e7ff6a;--tv-accent-2:#6ad6ff;}
 html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;}
 body{display:flex;justify-content:center;padding:2rem 1.25rem 5rem;min-height:100vh;}
 .app{width:100%;max-width:400px;}
+.tv-mode{display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:radial-gradient(1200px 900px at 75% 10%,rgba(106,214,255,0.1),transparent 60%),radial-gradient(800px 700px at 15% 85%,rgba(231,255,106,0.12),transparent 65%),linear-gradient(160deg,var(--tv-bg),var(--tv-bg2));z-index:100;overflow:hidden;font-family:'Space Grotesk',system-ui,sans-serif;color:var(--text);}
+.tv-mode.on{display:block;}
+.tv-shell{display:grid;grid-template-rows:auto 1fr auto;gap:2rem;height:100%;padding:3rem 4rem 2.5rem;}
+.tv-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1rem;}
+.tv-mark{display:inline-flex;align-items:center;gap:.6rem;color:var(--text2);font-size:.95rem;text-transform:uppercase;letter-spacing:.18em;}
+.tv-mark-dot{width:8px;height:8px;border-radius:50%;background:var(--tv-accent);box-shadow:0 0 16px rgba(231,255,106,.6);}
+.tv-date{justify-self:end;font-family:'IBM Plex Mono',monospace;color:var(--text2);font-size:1.1rem;letter-spacing:.08em;}
+.tv-clock{justify-self:center;font-family:'IBM Plex Mono',monospace;font-size:5.5rem;font-weight:500;letter-spacing:-.02em;color:var(--text);}
+.tv-center{display:flex;align-items:center;justify-content:center;}
+.tv-focus{max-width:1100px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1.2rem;}
+.tv-now{font-size:.95rem;color:var(--text3);text-transform:uppercase;letter-spacing:.2em;}
+.tv-task-name{font-size:5.2rem;font-weight:600;line-height:1.05;color:var(--text);}
+.tv-task-sub{font-size:1.05rem;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;}
+.tv-task-time{font-family:'IBM Plex Mono',monospace;font-size:1.6rem;color:var(--text2);}
+.tv-counter{font-size:1.6rem;color:var(--text2);font-family:'IBM Plex Mono',monospace;}
+.tv-counter-bar{height:8px;background:rgba(255,255,255,0.12);border-radius:999px;overflow:hidden;width:min(640px,70vw);}
+.tv-counter-fill{height:100%;background:linear-gradient(90deg,var(--tv-accent),var(--tv-accent-2));border-radius:999px;transition:width .3s;}
+.tv-ctl{display:flex;gap:1rem;align-items:center;margin-top:.8rem;}
+.tv-done-btn{padding:1.2rem 3.4rem;font-size:1.2rem;font-weight:600;background:var(--tv-accent);color:#10141a;border:none;border-radius:999px;cursor:pointer;font-family:inherit;letter-spacing:.04em;box-shadow:0 12px 30px rgba(231,255,106,.25);transition:transform .2s,box-shadow .2s;}
+.tv-done-btn:disabled{opacity:.2;cursor:default;box-shadow:none;}
+.tv-done-btn:not(:disabled):active{transform:translateY(1px);box-shadow:0 6px 18px rgba(231,255,106,.2);}
+.tv-ctl-btn{padding:1rem 1.4rem;font-size:1.6rem;font-weight:600;background:rgba(255,255,255,0.08);color:var(--text);border:1px solid rgba(255,255,255,0.12);border-radius:999px;cursor:pointer;font-family:inherit;}
+.tv-bottom{display:flex;flex-direction:column;gap:.8rem;}
+.tv-upnext-lbl{font-size:.8rem;color:var(--text3);text-transform:uppercase;letter-spacing:.22em;}
+.tv-upnext-rows{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;}
+.tv-upnext-item{display:flex;flex-direction:column;gap:.4rem;padding:.9rem 1rem;border-radius:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);}
+.tv-upnext-n{font-size:1rem;color:var(--text2);line-height:1.2;}
+.tv-upnext-t{font-family:'IBM Plex Mono',monospace;font-size:.95rem;color:var(--text3);}
+@keyframes tv-fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.tv-focus,.tv-bottom,.tv-top{animation:tv-fade .4s ease both;}
+@media (max-width:980px){
+  .tv-shell{padding:2.2rem;gap:1.6rem;}
+  .tv-clock{font-size:4rem;}
+  .tv-task-name{font-size:3.6rem;}
+  .tv-upnext-rows{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
 .meta{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2.5rem;}
 .clock{font-size:1rem;font-family:'SF Mono','Fira Mono','Menlo',monospace;color:var(--text2);}
 .days-left{font-size:.9rem;color:var(--text3);}
@@ -18,12 +55,14 @@ body{display:flex;justify-content:center;padding:2rem 1.25rem 5rem;min-height:10
 .sync-dot.ok{background:#3a3;}
 .sync-dot.err{background:#a33;}
 .sync-dot.loading{background:#883;}
+.sync-dot.local{background:#666;}
 .tab-row{display:flex;gap:1.5rem;margin-bottom:2rem;border-bottom:1px solid var(--border);}
 .tab{font-size:12px;color:var(--text3);cursor:pointer;padding-bottom:8px;border:none;border-bottom:1.5px solid transparent;background:none;font-family:inherit;transition:color .15s,border-color .15s;letter-spacing:.03em;}
 .tab.on{color:var(--text);border-bottom-color:var(--text);}
 .view{display:none;}.view.on{display:block;}
 .task-time-lbl{font-size:11px;color:var(--text3);font-family:monospace;letter-spacing:.05em;margin-bottom:8px;}
-.task-name{font-size:2.4rem;font-weight:500;line-height:1.1;letter-spacing:-.02em;margin-bottom:2.5rem;}
+.task-name{font-size:2.4rem;font-weight:500;line-height:1.1;letter-spacing:-.02em;margin-bottom:.6rem;}
+.task-sub{font-size:12px;color:var(--text3);letter-spacing:.03em;margin-bottom:2rem;}
 .locked-msg{font-size:12px;color:var(--text3);font-family:monospace;margin-bottom:2rem;letter-spacing:.04em;min-height:1.2rem;}
 .cnt-wrap{margin-bottom:1.5rem;}
 .cnt-row{display:flex;align-items:center;gap:1rem;margin-bottom:8px;}
@@ -82,11 +121,14 @@ body{display:flex;justify-content:center;padding:2rem 1.25rem 5rem;min-height:10
   <div class="tab-row">
     <button class="tab on" onclick="switchTab('today',this)">today</button>
     <button class="tab" onclick="switchTab('progress',this)">progress</button>
+    <button class="tab" onclick="switchTab('admin',this)">admin</button>
+    <button class="tab" onclick="toggleTV()">tv</button>
   </div>
 
   <div class="view on" id="view-today">
     <div class="task-time-lbl" id="tlbl">7:30 am</div>
     <div class="task-name" id="tname">—</div>
+    <div class="task-sub" id="tsub"></div>
     <div class="locked-msg" id="locked-msg"></div>
     <div class="cnt-wrap" id="czone" style="display:none;">
       <div class="cnt-row">
@@ -119,34 +161,85 @@ body{display:flex;justify-content:center;padding:2rem 1.25rem 5rem;min-height:10
     <div class="section-lbl">today's tasks</div>
     <div class="check-list" id="checklist"></div>
   </div>
+
+  <div class="view" id="view-admin">
+    <div class="section-lbl" style="margin-bottom:1rem;">admin — manage tasks</div>
+    <div style="margin-bottom:1rem;">
+      <div class="cnt-row" style="flex-wrap:wrap;gap:6px;">
+        <input id="admin-task-name" placeholder="Task name" style="flex:2;min-width:120px;padding:.6rem .8rem;border-radius:var(--radius);border:1px solid var(--border2);background:var(--bg2);color:var(--text);font-size:.85rem;font-family:inherit;outline:none;">
+        <input id="admin-task-time" placeholder="07:30" style="flex:1;min-width:70px;padding:.6rem .8rem;border-radius:var(--radius);border:1px solid var(--border2);background:var(--bg2);color:var(--text);font-size:.85rem;font-family:inherit;outline:none;">
+        <input id="admin-counter-label" placeholder="Counter label (optional)" style="flex:2;min-width:120px;padding:.6rem .8rem;border-radius:var(--radius);border:1px solid var(--border2);background:var(--bg2);color:var(--text);font-size:.85rem;font-family:inherit;outline:none;">
+        <input id="admin-counter-target" placeholder="Target (optional)" style="flex:1;min-width:70px;padding:.6rem .8rem;border-radius:var(--radius);border:1px solid var(--border2);background:var(--bg2);color:var(--text);font-size:.85rem;font-family:inherit;outline:none;">
+        <button onclick="adminAddTask()" style="padding:.6rem 1rem;border-radius:var(--radius);border:none;background:var(--text);color:var(--bg);font-weight:500;font-family:inherit;cursor:pointer;">+</button>
+      </div>
+    </div>
+    <div id="admin-task-list" style="display:flex;flex-direction:column;gap:4px;"></div>
+  </div>
+
   <div class="device-id" id="device-label"></div>
 </div>
 
-<script>
-const SUPABASE_URL = 'https://tiykbhqdjlqnleixbbzb.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRpeWtiaHFkamxxbmxlaXhiYnpiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgxMTY0MzAsImV4cCI6MjA5MzY5MjQzMH0.eynokRNiATYBnlsiM6ejyUAu8Ect8njS1bXnsF8xUIc';
+<div class="tv-mode" id="tv-mode">
+  <div class="tv-shell">
+    <div class="tv-top">
+      <div class="tv-mark"><span class="tv-mark-dot"></span>life os</div>
+      <div class="tv-clock" id="tv-clock">--:--</div>
+      <div class="tv-date" id="tv-date"></div>
+    </div>
+    <div class="tv-center">
+      <div class="tv-focus">
+        <div class="tv-now">now</div>
+        <div class="tv-task-name" id="tv-task-name">—</div>
+        <div class="tv-task-sub" id="tv-task-sub"></div>
+        <div class="tv-task-time" id="tv-task-time">—</div>
+        <div class="tv-counter" id="tv-counter" style="display:none;"></div>
+        <div class="tv-counter-bar" id="tv-counter-bar" style="display:none;"><div class="tv-counter-fill" id="tv-counter-fill" style="width:0%"></div></div>
+        <div class="tv-ctl">
+          <button class="tv-ctl-btn" id="tv-dec" onclick="tvDec()" style="display:none;">−</button>
+          <button class="tv-done-btn" id="tv-btn" onclick="tvComplete()" disabled>Done</button>
+          <button class="tv-ctl-btn" id="tv-inc" onclick="tvInc()" style="display:none;">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="tv-bottom" id="tv-upnext" style="display:none;">
+      <div class="tv-upnext-lbl">up next</div>
+      <div class="tv-upnext-rows" id="tv-upnext-rows"></div>
+    </div>
+  </div>
+</div>
 
+<script>
 const TASKS=[
-  {name:"Wake up",time:"07:30",label:"7:30 am",counter:null},
-  {name:"Cardio",time:"08:00",label:"8:00 am",counter:null},
-  {name:"Shower & breakfast",time:"08:30",label:"8:30 am",counter:null},
-  {name:"Job applications",time:"09:30",label:"9:30 am",counter:{label:"Applications sent",target:10}},
-  {name:"Lunch",time:"13:30",label:"1:30 pm",counter:null},
-  {name:"Business focus",time:"14:30",label:"2:30 pm",counter:{label:"Tasks shipped",target:3}},
-  {name:"Dinner",time:"18:30",label:"6:30 pm",counter:null},
-  {name:"Gym",time:"19:30",label:"7:30 pm",counter:null},
-  {name:"Wind down",time:"21:00",label:"9:00 pm",counter:null},
+  {name:"Wake",time:"05:45",label:"5:45 am",counter:null,sub:"weigh + water"},
+  {name:"Olive oil",time:"05:50",label:"5:50 am",counter:null,sub:"lemon shot"},
+  {name:"Gym prep",time:"05:55",label:"5:55 am",counter:null,sub:"bag + clothes"},
+  {name:"Freshen",time:"06:10",label:"6:10 am",counter:null,sub:"teeth, face, deo"},
+  {name:"Leave",time:"06:40",label:"6:40 am",counter:null,sub:"10-15 min drive"},
+  {name:"Gym",time:"07:00",label:"7:00 am",counter:null,sub:"train"},
+  {name:"Whey + creatine",time:"08:15",label:"8:15 am",counter:null,sub:"post workout"},
+  {name:"HMB",time:"08:20",label:"8:20 am",counter:null,sub:"cut support"},
+  {name:"Shower",time:"08:25",label:"8:25 am",counter:null,sub:""},
+  {name:"Meal 1",time:"08:45",label:"8:45 am",counter:null,sub:""},
+  {name:"Job apps",time:"09:15",label:"9:15 am",counter:{label:"apps",target:10},sub:"apply + follow up"},
+  {name:"Break",time:"11:00",label:"11:00 am",counter:null,sub:""},
+  {name:"Build",time:"11:15",label:"11:15 am",counter:null,sub:"projects/products"},
+  {name:"Coffee",time:"13:00",label:"1:00 pm",counter:null,sub:""},
+  {name:"Nap",time:"13:15",label:"1:15 pm",counter:null,sub:"45 min"},
+  {name:"Meal 2",time:"14:00",label:"2:00 pm",counter:null,sub:""},
+  {name:"Videos",time:"14:30",label:"2:30 pm",counter:null,sub:"script/record/edit"},
+  {name:"Break",time:"16:15",label:"4:15 pm",counter:null,sub:""},
+  {name:"Brand",time:"16:30",label:"4:30 pm",counter:null,sub:"course + content"},
+  {name:"Call GF",time:"18:15",label:"6:15 pm",counter:null,sub:"check-in"},
+  {name:"Meal 3",time:"18:45",label:"6:45 pm",counter:null,sub:""},
+  {name:"Unwind",time:"19:15",label:"7:15 pm",counter:null,sub:""},
+  {name:"Magnesium",time:"22:00",label:"10:00 pm",counter:null,sub:"sleep prep"},
+  {name:"Sleep",time:"22:30",label:"10:30 pm",counter:null,sub:""},
 ];
 
 const START_DATE=new Date(2026,4,7);
 
-// stable user ID — same browser = same ID forever
-function getUserId(){
-  let id=localStorage.getItem('lifeos_uid');
-  if(!id){id='user_'+Math.random().toString(36).slice(2,10);localStorage.setItem('lifeos_uid',id);}
-  return id;
-}
-const USER_ID=getUserId();
+// single user across all devices
+const USER_ID='lifeos_user';
 document.getElementById('device-label').textContent='id: '+USER_ID;
 
 function pad(n){return String(n).padStart(2,'0');}
@@ -155,50 +248,11 @@ function todayKey(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth
 function setSyncDot(state){
   const dot=document.getElementById('sync-dot');
   dot.className='sync-dot '+state;
-  dot.title={ok:'synced',err:'offline — saved locally',loading:'syncing...'}[state]||state;
-}
-
-// ── Supabase helpers ──
-async function dbInsert(row){
-  try{
-    const r=await fetch(SUPABASE_URL+'/rest/v1/daily_log',{
-      method:'POST',
-      headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Prefer':'return=minimal'},
-      body:JSON.stringify(row)
-    });
-    if(!r.ok) throw new Error(r.status);
-    setSyncDot('ok');
-    return true;
-  }catch(e){setSyncDot('err');return false;}
-}
-
-async function dbFetchToday(){
-  try{
-    setSyncDot('loading');
-    const r=await fetch(
-      SUPABASE_URL+'/rest/v1/daily_log?user_id=eq.'+encodeURIComponent(USER_ID)+'&date=eq.'+todayKey()+'&order=logged_at.asc',
-      {headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}}
-    );
-    if(!r.ok) throw new Error(r.status);
-    const rows=await r.json();
-    setSyncDot('ok');
-    return rows;
-  }catch(e){setSyncDot('err');return null;}
-}
-
-async function dbFetchHistory(){
-  try{
-    const r=await fetch(
-      SUPABASE_URL+'/rest/v1/daily_log?user_id=eq.'+encodeURIComponent(USER_ID)+'&date=neq.'+todayKey()+'&select=date,status',
-      {headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}}
-    );
-    if(!r.ok) throw new Error(r.status);
-    return await r.json();
-  }catch(e){return [];}
+  dot.title={local:'local only',ok:'synced',err:'offline — saved locally',loading:'syncing...'}[state]||state;
 }
 
 // ── State ──
-let tasks=JSON.parse(JSON.stringify(TASKS));
+let tasks=loadTasks();
 let cur=0,cntV=0,log=[],history={},unlocked=false,taskStart=null;
 let pollRef=null;
 
@@ -215,40 +269,13 @@ function computeCur(logRows){
 }
 
 async function init(){
-  // try to load from DB
-  const rows=await dbFetchToday();
-  if(rows){
-    log=rows.map(r=>({name:r.task_name,status:r.status,count:r.count}));
-    cur=computeCur(rows);
-  } else {
-    // fallback: localStorage
-    try{
-      const raw=localStorage.getItem('lifeos_log');
-      if(raw){const s=JSON.parse(raw);if(s.date===todayKey()){log=s.log||[];cur=computeCur(log.map(l=>({task_name:l.name})));}}
-    }catch(e){}
-  }
-  // load history for calendar
-  const hrows=await dbFetchHistory();
+  setSyncDot('local');
+  try{
+    const raw=localStorage.getItem('lifeos_log');
+    if(raw){const s=JSON.parse(raw);if(s.date===todayKey()){log=s.log||[];cur=computeCur(log.map(l=>({task_name:l.name})));}}
+  }catch(e){}
   history={};
-  hrows.forEach(r=>{if(!history[r.date])history[r.date]=[];history[r.date].push(r);});
-
   loadTask();
-  startPolling();
-}
-
-// poll every 10s to sync across devices
-function startPolling(){
-  if(pollRef) clearInterval(pollRef);
-  pollRef=setInterval(async()=>{
-    const rows=await dbFetchToday();
-    if(!rows) return;
-    const newLog=rows.map(r=>({name:r.task_name,status:r.status,count:r.count}));
-    const newCur=computeCur(rows);
-    if(newCur!==cur){
-      log=newLog;cur=newCur;
-      loadTask();
-    }
-  },10000);
 }
 
 function saveLocal(){
@@ -280,6 +307,9 @@ function loadTask(){
   const t=tasks[cur];
   document.getElementById('tlbl').textContent=t.label;
   document.getElementById('tname').textContent=t.name;
+  const subEl=document.getElementById('tsub');
+  subEl.textContent=t.sub||'';
+  subEl.style.display=t.sub?'block':'none';
   cntV=0;
   const cz=document.getElementById('czone');
   if(t.counter){cz.style.display='';document.getElementById('clabel').textContent=t.counter.label;updateCnt(t.counter.target);}
@@ -313,14 +343,24 @@ async function complete(){
   document.getElementById('dbtn').style.display='none';
   document.getElementById('confirmed').classList.add('show');
 
-  // write to DB
-  await dbInsert({user_id:USER_ID,date:todayKey(),task_name:t.name,status:'done',count:countVal});
-
   setTimeout(()=>{
     document.getElementById('confirmed').classList.remove('show');
     document.getElementById('dbtn').style.display='block';
     cur++;loadTask();
   },700);
+}
+
+function allDone(){
+  document.getElementById('tlbl').textContent='';
+  document.getElementById('tname').textContent='Day complete.';
+  document.getElementById('tsub').textContent='';
+  document.getElementById('tsub').style.display='none';
+  document.getElementById('locked-msg').textContent='';
+  document.getElementById('czone').style.display='none';
+  document.getElementById('dbtn').style.display='none';
+  document.getElementById('confirmed').classList.remove('show');
+  document.getElementById('peek').style.display='none';
+  renderChecklist();
 }
 
 function allDone(){
@@ -398,10 +438,12 @@ function renderCal(){
 }
 
 function switchTab(name,btn){
+  if(tvOn)return;
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
   document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
   document.getElementById('view-'+name).classList.add('on');btn.classList.add('on');
   if(name==='progress')renderChecklist();
+  if(name==='admin')adminRenderList();
 }
 
 // fix tick to not clobber sync dot
@@ -419,6 +461,167 @@ function tickClean(){
     const diff=Math.max(0,Math.floor((taskTime(tasks[cur])-now)/1000));
     document.getElementById('locked-msg').textContent='unlocks in '+pad(Math.floor(diff/60))+':'+pad(diff%60);
   }
+}
+
+// ── Admin helpers ──
+function formatTime(h,m){const ap=h>=12?'pm':'am';const hh=h%12||12;return hh+':'+pad(m)+' '+ap;}
+
+function saveTasks(){
+  localStorage.setItem('lifeos_tasks',JSON.stringify(tasks));
+}
+
+function loadTasks(){
+  const raw=localStorage.getItem('lifeos_tasks');
+  if(raw){
+    try{const t=JSON.parse(raw);if(Array.isArray(t)&&t.length>0)return t;}
+    catch(e){}
+  }
+  return TASKS;
+}
+
+function adminRenderList(){
+  const el=document.getElementById('admin-task-list');el.innerHTML='';
+  tasks.forEach((t,i)=>{
+    const row=document.createElement('div');row.className='peek-row';
+    let counterInfo='';
+    if(t.counter){counterInfo=' <span style="color:var(--text3);font-size:11px;font-family:monospace;">('+t.counter.label+': '+t.counter.target+')</span>';}
+    row.innerHTML='<span class="peek-n" style="flex:1;font-size:12px;">'+t.name+'</span><span class="peek-t">'+t.label+'</span>'+counterInfo+'<button onclick="adminRemoveTask('+i+')" style="border:none;background:none;color:#a33;cursor:pointer;font-size:14px;margin-left:6px;">✕</button>';
+    el.appendChild(row);
+  });
+}
+
+function adminAddTask(){
+  const nameEl=document.getElementById('admin-task-name');
+  const timeEl=document.getElementById('admin-task-time');
+  const labelEl=document.getElementById('admin-counter-label');
+  const targetEl=document.getElementById('admin-counter-target');
+  const name=nameEl.value.trim();
+  const time=timeEl.value.trim();
+  if(!name||!time)return;
+  const [h,m]=time.split(':').map(Number);
+  if(isNaN(h)||isNaN(m))return;
+  const label=formatTime(h,m);
+  const counterLabel=labelEl.value.trim();
+  const target=parseInt(targetEl.value);
+  let counter=null;
+  if(counterLabel && !isNaN(target) && target>0){
+    counter={label:counterLabel,target:target};
+  }
+  tasks.push({name:name,time:time,label:label,counter:counter});
+  tasks.sort((a,b)=>a.time.localeCompare(b.time));
+  saveTasks();
+  adminRenderList();
+  nameEl.value='';timeEl.value='';labelEl.value='';targetEl.value='';
+}
+
+function adminRemoveTask(idx){
+  tasks.splice(idx,1);
+  saveTasks();
+  adminRenderList();
+}
+
+// ── TV mode ──
+let tvOn=false;
+let tvCur=0;
+let tvCntV=0;
+let tvWakeLock=null;
+
+async function requestWakeLock(){
+  if(!('wakeLock' in navigator)) return;
+  try{
+    tvWakeLock=await navigator.wakeLock.request('screen');
+    tvWakeLock.addEventListener('release',()=>{tvWakeLock=null;});
+  }catch(e){tvWakeLock=null;}
+}
+
+function releaseWakeLock(){
+  if(tvWakeLock){tvWakeLock.release();tvWakeLock=null;}
+}
+
+function toggleTV(){
+  tvOn=!tvOn;
+  const el=document.getElementById('tv-mode');
+  el.classList.toggle('on');
+  if(tvOn){
+    tvCur=cur;
+    tvCntV=cntV;
+    loadTVTask();
+    requestWakeLock();
+  }else{
+    releaseWakeLock();
+  }
+}
+
+document.addEventListener('visibilitychange',()=>{
+  if(tvOn && document.visibilityState==='visible') requestWakeLock();
+});
+
+function loadTVTask(){
+  const now=new Date();const h=now.getHours(),m=now.getMinutes();
+  const ap=h>=12?'pm':'am',hh=h%12||12;
+  document.getElementById('tv-clock').textContent=hh+':'+pad(m)+' '+ap;
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('tv-date').textContent=months[now.getMonth()]+' '+now.getDate();
+  if(tvCur>=tasks.length){
+    document.getElementById('tv-task-name').textContent='Day complete.';
+    document.getElementById('tv-task-sub').textContent='';
+    document.getElementById('tv-task-time').textContent='';
+    document.getElementById('tv-btn').style.display='none';
+    document.getElementById('tv-counter').style.display='none';
+    document.getElementById('tv-counter-bar').style.display='none';
+    document.getElementById('tv-dec').style.display='none';
+    document.getElementById('tv-inc').style.display='none';
+    document.getElementById('tv-upnext').style.display='none';
+    return;
+  }
+  const t=tasks[tvCur];
+  document.getElementById('tv-task-name').textContent=t.name;
+  document.getElementById('tv-task-sub').textContent=t.sub||'';
+  document.getElementById('tv-task-time').textContent=t.label;
+  const unlocked=isUnlocked(t);
+  document.getElementById('tv-btn').disabled=!unlocked;
+  document.getElementById('tv-btn').style.display='inline-block';
+  const tCounter=t.counter;
+  if(tCounter){
+    tvCntV=cntV;
+    document.getElementById('tv-counter').style.display='block';
+    document.getElementById('tv-counter').textContent=tCounter.label+': '+tvCntV+'/'+tCounter.target;
+    document.getElementById('tv-counter-bar').style.display='block';
+    document.getElementById('tv-counter-fill').style.width=Math.round(tvCntV/tCounter.target*100)+'%';
+    document.getElementById('tv-dec').style.display='inline-block';
+    document.getElementById('tv-inc').style.display='inline-block';
+  }else{
+    document.getElementById('tv-counter').style.display='none';
+    document.getElementById('tv-counter-bar').style.display='none';
+    document.getElementById('tv-dec').style.display='none';
+    document.getElementById('tv-inc').style.display='none';
+  }
+  // render up next
+  const upnextEl=document.getElementById('tv-upnext');
+  const rowsEl=document.getElementById('tv-upnext-rows');
+  rowsEl.innerHTML='';
+  let shown=0;
+  for(let i=tvCur+1;i<tasks.length&&shown<4;i++,shown++){
+    const row=document.createElement('div');
+    row.className='tv-upnext-item';
+    row.innerHTML='<span class="tv-upnext-n">'+tasks[i].name+'</span><span class="tv-upnext-t">'+tasks[i].label+'</span>';
+    rowsEl.appendChild(row);
+  }
+  upnextEl.style.display=shown?'block':'none';
+}
+
+function tvInc(){const t=tasks[tvCur];if(!t.counter)return;tvCntV=Math.min(t.counter.target,tvCntV+1);loadTVTask();}
+function tvDec(){const t=tasks[tvCur];if(!t.counter)return;tvCntV=Math.max(0,tvCntV-1);loadTVTask();}
+
+async function tvComplete(){
+  if(!isUnlocked(tasks[tvCur]))return;
+  const t=tasks[tvCur];
+  const countVal=t.counter?tvCntV+'/'+t.counter.target:null;
+  const entry={name:t.name,status:'done',count:countVal};
+  log.push(entry);
+  saveLocal();
+  tvCur++;
+  loadTVTask();
 }
 
 // boot
